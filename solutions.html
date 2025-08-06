@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive C++ Quiz: Classes & Objects</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .answer-content {
+            transition: max-height 0.5s ease-in-out, padding 0.5s ease-in-out;
+            max-height: 0;
+            overflow: hidden;
+        }
+        .answer-content.show {
+            max-height: 1000px; /* Large enough to fit content */
+        }
+        .code-block {
+            background-color: #2d3748; /* bg-gray-800 */
+            color: #e2e8f0; /* text-gray-200 */
+            padding: 1rem;
+            border-radius: 0.5rem;
+            overflow-x: auto;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.9em;
+            white-space: pre-wrap;
+        }
+    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body class="bg-stone-50 text-slate-800">
+    <!-- Chosen Palette: Calm Harmony (Stone, Slate, Teal) -->
+    <!-- Application Structure Plan: The application is designed as an interactive quiz/flashcard system. A central card displays one question at a time, promoting focused learning. Navigation is handled by 'Previous'/'Next' buttons and a direct-access number bar, allowing both linear and non-linear exploration. A key interaction is the 'Show Answer' toggle, which lets users self-assess before viewing the solution. Filtering by 'Coding' and 'Conceptual' categories allows users to tailor their practice session. This structure was chosen because it's more engaging and user-directed than a static list, better suiting the educational nature of the content. -->
+    <!-- Visualization & Content Choices: 
+        - Report Info: List of 10 C++ questions. Goal: Organize & Inform. Presentation: Interactive card layout. Interaction: Next/Prev buttons, direct navigation, answer toggling, category filtering. Justification: This transforms a passive list into an active learning tool. Library/Method: HTML/Tailwind for structure, Vanilla JS for all logic.
+        - Report Info: Question categories (coding vs. conceptual). Goal: Organize/Filter. Presentation: Tab-like buttons. Interaction: Clicking a tab filters the visible questions. Justification: Gives users control over their learning path. Library/Method: JS logic to manage a filtered array and re-render the view.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <div class="container mx-auto p-4 sm:p-6 md:p-8 max-w-4xl">
+
+        <header class="text-center mb-8">
+            <h1 class="text-3xl sm:text-4xl font-bold text-slate-900">C++ Interactive Quiz</h1>
+            <p class="text-lg text-slate-600 mt-2">Classes & Objects</p>
+        </header>
+
+        <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-lg border border-stone-200">
+            
+            <div class="mb-6">
+                <div class="flex flex-wrap justify-center gap-2" id="filter-buttons">
+                    <button data-filter="all" class="filter-btn bg-teal-500 text-white py-2 px-4 rounded-full text-sm font-semibold shadow">All Questions</button>
+                    <button data-filter="coding" class="filter-btn bg-white text-teal-600 py-2 px-4 rounded-full text-sm font-semibold border border-teal-200 hover:bg-teal-50">Coding Exercises</button>
+                    <button data-filter="concept" class="filter-btn bg-white text-teal-600 py-2 px-4 rounded-full text-sm font-semibold border border-teal-200 hover:bg-teal-50">Conceptual</button>
+                </div>
+            </div>
+
+            <div id="quiz-card" class="fade-in">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xl font-bold text-teal-700" id="question-title"></h2>
+                    <span class="text-sm font-medium text-slate-500" id="question-counter"></span>
+                </div>
+                <div class="prose max-w-none text-slate-700" id="question-text"></div>
+
+                <div class="mt-6">
+                    <button id="toggle-answer-btn" class="font-semibold text-teal-600 hover:text-teal-800 flex items-center gap-2">
+                        <span id="answer-arrow">▶</span> Show Answer
+                    </button>
+                    <div id="answer-content" class="answer-content pt-4">
+                        <div class="prose max-w-none prose-pre:bg-slate-800 prose-pre:text-slate-200 prose-code:text-slate-800 border-t border-stone-200 pt-4" id="answer-text"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-8 pt-6 border-t border-stone-200 flex flex-col sm:flex-row justify-between items-center gap-4">
+                <button id="prev-btn" class="w-full sm:w-auto bg-stone-200 text-stone-700 hover:bg-stone-300 font-bold py-2 px-6 rounded-lg transition-colors">Previous</button>
+                <div class="flex flex-wrap justify-center gap-1" id="question-nav-dots">
+                </div>
+                <button id="next-btn" class="w-full sm:w-auto bg-teal-500 text-white hover:bg-teal-600 font-bold py-2 px-6 rounded-lg transition-colors shadow">Next</button>
+            </div>
+        </div>
+        
+        <footer class="text-center mt-8 text-sm text-slate-500">
+            <p>An interactive quiz based on C++ concepts.</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const questions = [
+                {
+                    id: 1,
+                    title: 'Basic Class Definition',
+                    question: 'Create a C++ class named `Book`. The class should have the following public member variables: `title` (string), `author` (string), and `pages` (int). In your `main()` function, create an instance (object) of the `Book` class, assign values to its members, and then print them to the console.',
+                    answer: `
+                        <p>This is the most basic form of a class, where all data is directly accessible.</p>
+                        <div class="code-block">#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+class Book {
+public:
+    std::string title;
+    std::string author;
+    int pages;
+};
+
+int main() {
+    Book myBook;
+    myBook.title = "The Hitchhiker's Guide to the Galaxy";
+    myBook.author = "Douglas Adams";
+    myBook.pages = 224;
+
+    std::cout &lt;&lt; "Title: " &lt;&lt; myBook.title &lt;&lt; std::endl;
+    std::cout &lt;&lt; "Author: " &lt;&lt; myBook.author &lt;&lt; std::endl;
+    std::cout &lt;&lt; "Pages: " &lt;&lt; myBook.pages &lt;&lt; std::endl;
+
+    return 0;
+}</div>`,
+                    category: 'coding'
+                },
+                {
+                    id: 2,
+                    title: 'Access Specifiers (Public vs. Private)',
+                    question: 'Modify the `Book` class from the previous question. Make the member variables `private`. Create public member functions `setData()` to assign values to the member variables and `displayData()` to print the book\'s details.',
+                    answer: `
+                        <p>This demonstrates encapsulation, a core OOP principle. Data is protected and can only be accessed or modified through controlled public methods (getters and setters).</p>
+                        <div class="code-block">#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+class Book {
+private:
+    std::string title;
+    std::string author;
+    int pages;
+
+public:
+    void setData(std::string t, std::string a, int p) {
+        title = t;
+        author = a;
+        pages = p;
+    }
+
+    void displayData() {
+        std::cout &lt;&lt; "Title: " &lt;&lt; title &lt;&lt; std::endl;
+        std::cout &lt;&lt; "Author: " &lt;&lt; author &lt;&lt; std::endl;
+        std::cout &lt;&lt; "Pages: " &lt;&lt; pages &lt;&lt; std::endl;
+    }
+};
+
+int main() {
+    Book myBook;
+    myBook.setData("Dune", "Frank Herbert", 412);
+    myBook.displayData();
+    return 0;
+}</div>`,
+                    category: 'coding'
+                },
+                {
+                    id: 3,
+                    title: 'Conceptual Understanding',
+                    question: 'In your own words, what is the fundamental difference between a **class** and an **object** in C++? Provide a real-world analogy to support your explanation.',
+                    answer: `
+                        <p>The key difference is that a <strong>class is a blueprint</strong>, while an <strong>object is an actual instance</strong> created from that blueprint.</p>
+                        <ul>
+                            <li><strong>Class:</strong> A class is a user-defined data type that acts as a template. It defines variables (attributes) and functions (methods) but doesn't hold any data itself. It exists only in the code.</li>
+                            <li><strong>Object:</strong> An object is a concrete instance of a class. When an object is created, memory is allocated for it, and it has its own set of the attributes defined by the class. You can have many objects of the same class, each with its own data.</li>
+                        </ul>
+                        <p><strong>Analogy:</strong> A <strong>class</strong> is like the architectural blueprint for a house. The blueprint specifies the properties (number of rooms, windows, doors) and behaviors (how to open a door). An <strong>object</strong> is the actual, physical house built from that blueprint. You can use the same blueprint to build many houses, and each house is a distinct object with its own address and family living inside.</p>`,
+                    category: 'concept'
+                },
+                {
+                    id: 4,
+                    title: 'Default and Parameterized Constructors',
+                    question: 'Create a class called `Rectangle` with private member variables for `length` and `width`. Implement two constructors: a <strong>default constructor</strong> that initializes both `length` and `width` to 1, and a <strong>parameterized constructor</strong> that accepts two double values to initialize `length` and `width`. Also, add a public member function `calculateArea()` that returns the area of the rectangle.',
+                    answer: `
+                        <p>Constructors are special methods for creating and initializing objects. Having multiple constructors (overloading) provides flexibility in how objects are created.</p>
+                        <div class="code-block">#include &lt;iostream&gt;
+
+class Rectangle {
+private:
+    double length;
+    double width;
+
+public:
+    // Default constructor
+    Rectangle() {
+        length = 1.0;
+        width = 1.0;
+    }
+
+    // Parameterized constructor
+    Rectangle(double l, double w) {
+        length = l;
+        width = w;
+    }
+
+    double calculateArea() {
+        return length * width;
+    }
+};
+
+int main() {
+    Rectangle defaultRect; // Uses default constructor
+    Rectangle customRect(5.0, 3.0); // Uses parameterized constructor
+
+    std::cout &lt;&lt; "Area of default rectangle: " &lt;&lt; defaultRect.calculateArea() &lt;&lt; std::endl; // Outputs 1
+    std::cout &lt;&lt; "Area of custom rectangle: " &lt;&lt; customRect.calculateArea() &lt;&lt; std::endl; // Outputs 15
+
+    return 0;
+}</div>`,
+                    category: 'coding'
+                },
+                {
+                    id: 5,
+                    title: 'Destructors',
+                    question: 'Add a destructor to the `Rectangle` class from the previous question. The destructor should print the message "Rectangle object is being destroyed." to the console. Create an object in `main()` to verify that the constructor and destructor are called correctly.',
+                    answer: `
+                        <p>A destructor is a special member function that is called automatically when an object goes out of scope or is explicitly deleted. It's used to release resources that the object may have acquired during its lifetime.</p>
+                        <div class="code-block">#include &lt;iostream&gt;
+
+class Rectangle {
+private:
+    double length;
+    double width;
+
+public:
+    Rectangle(double l = 1.0, double w = 1.0) {
+        length = l;
+        width = w;
+        std::cout &lt;&lt; "Rectangle object created." &lt;&lt; std::endl;
+    }
+
+    // Destructor
+    ~Rectangle() {
+        std::cout &lt;&lt; "Rectangle object is being destroyed." &lt;&lt; std::endl;
+    }
+
+    double calculateArea() {
+        return length * width;
+    }
+};
+
+int main() {
+    std::cout &lt;&lt; "Creating a Rectangle object..." &lt;&lt; std::endl;
+    Rectangle myRect(10, 5);
+    std::cout &lt;&lt; "The area is: " &lt;&lt; myRect.calculateArea() &lt;&lt; std::endl;
+    std::cout &lt;&lt; "Program is about to end. The object will be destroyed." &lt;&lt; std::endl;
+    
+    return 0; // Destructor for myRect is called here
+}</div>`,
+                    category: 'coding'
+                },
+                {
+                    id: 6,
+                    title: 'The `this` Pointer',
+                    question: 'Create a `Student` class with a private `string` member `name` and a private `int` member `studentID`. In the parameterized constructor, the parameter names are the same as the member variable names (e.g., `Student(string name, int studentID)`). Use the `this` pointer to correctly assign the parameter values to the class\'s member variables.',
+                    answer: `
+                        <p>The <code>this</code> pointer holds the memory address of the current object. It is used to differentiate between an object's member variables and local variables (like constructor parameters) when they share the same name.</p>
+                        <div class="code-block">#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+class Student {
+private:
+    std::string name;
+    int studentID;
+
+public:
+    Student(std::string name, int studentID) {
+        // 'this->name' refers to the member variable
+        // 'name' refers to the parameter
+        this->name = name;
+        this->studentID = studentID;
+    }
+
+    void display() {
+        std::cout &lt;&lt; "Name: " &lt;&lt; this->name &lt;&lt; ", ID: " &lt;&lt; this->studentID &lt;&lt; std::endl;
+    }
+};
+
+int main() {
+    Student s1("Alice", 12345);
+    s1.display();
+    return 0;
+}</div>`,
+                    category: 'coding'
+                },
+                {
+                    id: 7,
+                    title: 'Constructor Overloading',
+                    question: 'Create a class named `Box`. Overload its constructor so that a `Box` object can be created in the following ways: with no arguments (creates a 1x1x1 cube), with one `double` argument (creates a cube with equal sides), or with three `double` arguments (for length, width, and height). Include a `getVolume()` method.',
+                    answer: `
+                        <p>Constructor overloading allows a class to have multiple constructors with different parameter lists, providing flexible ways to initialize objects.</p>
+                        <div class="code-block">#include &lt;iostream&gt;
+
+class Box {
+private:
+    double length, width, height;
+
+public:
+    // No arguments
+    Box() : length(1), width(1), height(1) {}
+
+    // One argument (cube)
+    Box(double side) : length(side), width(side), height(side) {}
+
+    // Three arguments
+    Box(double l, double w, double h) : length(l), width(w), height(h) {}
+
+    double getVolume() {
+        return length * width * height;
+    }
+};
+
+int main() {
+    Box defaultBox;
+    Box cubeBox(5.0);
+    Box customBox(2.0, 3.0, 4.0);
+
+    std::cout &lt;&lt; "Default Box Volume: " &lt;&lt; defaultBox.getVolume() &lt;&lt; std::endl; // 1
+    std::cout &lt;&lt; "Cube Box Volume: " &lt;&lt; cubeBox.getVolume() &lt;&lt; std::endl;    // 125
+    std::cout &lt;&lt; "Custom Box Volume: " &lt;&lt; customBox.getVolume() &lt;&lt; std::endl;  // 24
+
+    return 0;
+}</div>`,
+                    category: 'coding'
+                },
+                {
+                    id: 8,
+                    title: '`const` Member Functions',
+                    question: 'Create a `Circle` class with a private member `radius`. Include a constructor to initialize the radius. Create a `const` member function named `getArea` that calculates and returns the circle\'s area. Why is it good practice to make this function `const`?',
+                    answer: `
+                        <p>A <code>const</code> member function guarantees that it will not modify any of the member variables of the object it is called on. This is a form of "const-correctness".</p>
+                        <p><strong>Why it's good practice:</strong></p>
+                        <ul>
+                            <li><strong>Safety:</strong> It prevents accidental modification of the object's state inside a function that is only supposed to read data.</li>
+                            <li><strong>Clarity:</strong> It clearly communicates the function's intent to anyone reading the code. A <code>const</code> function is a "read-only" function.</li>
+                            <li><strong>Flexibility:</strong> It allows the function to be called on <code>const</code> objects. A non-const member function cannot be called on a const object.</li>
+                        </ul>
+                        <div class="code-block">#include &lt;iostream&gt;
+
+class Circle {
+private:
+    double radius;
+
+public:
+    Circle(double r) : radius(r) {}
+
+    // const member function
+    double getArea() const {
+        // this->radius = 5.0; // This would cause a compile error
+        return 3.14159 * radius * radius;
+    }
+};
+
+int main() {
+    const Circle myCircle(10.0); // A constant object
+    std::cout &lt;&lt; "Area: " &lt;&lt; myCircle.getArea() &lt;&lt; std::endl;
+    
+    return 0;
+}</div>`,
+                    category: 'concept'
+                },
+                {
+                    id: 9,
+                    title: '`static` Member Variables',
+                    question: 'Create a class `GameObject`. Add a `private static int` member variable called `objectCount`. This variable should keep track of how many `GameObject` objects are currently active. Increment the count in the constructor and decrement it in the destructor. Also, create a `public static` function `getObjectCount()` to return the current count.',
+                    answer: `
+                        <p>A <code>static</code> member variable is shared by all instances (objects) of the class. There is only one copy of the static variable, no matter how many objects are created. It must be initialized outside the class definition.</p>
+                        <div class="code-block">#include &lt;iostream&gt;
+
+class GameObject {
+private:
+    static int objectCount;
+
+public:
+    GameObject() {
+        objectCount++;
+        std::cout &lt;&lt; "GameObject created. Count: " &lt;&lt; objectCount &lt;&lt; std::endl;
+    }
+
+    ~GameObject() {
+        objectCount--;
+        std::cout &lt;&lt; "GameObject destroyed. Count: " &lt;&lt; objectCount &lt;&lt; std::endl;
+    }
+
+    static int getObjectCount() {
+        return objectCount;
+    }
+};
+
+// Initialize the static member variable
+int GameObject::objectCount = 0;
+
+int main() {
+    std::cout &lt;&lt; "Initial count: " &lt;&lt; GameObject::getObjectCount() &lt;&lt; std::endl;
+    GameObject obj1;
+    GameObject obj2;
+    {
+        GameObject obj3;
+    } // obj3 is destroyed here
+    std::cout &lt;&lt; "Final count: " &lt;&lt; GameObject::getObjectCount() &lt;&lt; std::endl;
+
+    return 0;
+}</div>`,
+                    category: 'coding'
+                },
+                {
+                    id: 10,
+                    title: '`static` Member Functions',
+                    question: 'Explain the main limitation of a `static` member function. Why can\'t a `static` member function access non-static members of its class?',
+                    answer: `
+                        <p>The main limitation of a <code>static</code> member function is that it <strong>cannot access non-static members</strong> (both variables and functions) of the class.</p>
+                        <p><strong>Why?</strong></p>
+                        <p>A <code>static</code> function is not associated with any particular object instance of the class. It belongs to the class itself. You can call a static function even if no objects of the class have been created (e.g., <code>ClassName::staticFunction()</code>).</p>
+                        <p>Non-static members, on the other hand, only exist within a specific object instance. To access a non-static member, you need an object. Since a static function doesn't have an associated object (it doesn't receive a <code>this</code> pointer), it has no way of knowing which object's non-static member it should access. There could be zero objects, or there could be a thousand, each with different data.</p>
+                        <div class="code-block">class Player {
+public:
+    int score; // Non-static member
+    static int gameID; // Static member
+
+    static void displayGameID() {
+        std::cout &lt;&lt; "Game ID: " &lt;&lt; gameID &lt;&lt; std::endl; // OK
+        // std::cout &lt;&lt; "Score: " &lt;&lt; score &lt;&lt; std::endl; // COMPILE ERROR!
+        // Which player's score should it print? It doesn't know.
+    }
+};
+int Player::gameID = 101;
+</div>`,
+                    category: 'concept'
+                }
+            ];
+
+            let currentFilter = 'all';
+            let filteredQuestions = questions;
+            let currentIndex = 0;
+
+            const questionTitleEl = document.getElementById('question-title');
+            const questionCounterEl = document.getElementById('question-counter');
+            const questionTextEl = document.getElementById('question-text');
+            const answerContentEl = document.getElementById('answer-content');
+            const answerTextEl = document.getElementById('answer-text');
+            const toggleAnswerBtn = document.getElementById('toggle-answer-btn');
+            const answerArrow = document.getElementById('answer-arrow');
+            
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+            const filterButtonsContainer = document.getElementById('filter-buttons');
+            const questionNavDotsContainer = document.getElementById('question-nav-dots');
+
+            function renderQuestion() {
+                if (filteredQuestions.length === 0) {
+                    questionTitleEl.textContent = 'No Questions';
+                    questionTextEl.innerHTML = '<p>No questions match the current filter.</p>';
+                    questionCounterEl.textContent = '0 / 0';
+                    toggleAnswerBtn.style.display = 'none';
+                    answerContentEl.classList.remove('show');
+                    return;
+                }
+
+                toggleAnswerBtn.style.display = 'flex';
+                const question = filteredQuestions[currentIndex];
+                
+                questionTitleEl.textContent = `Question ${question.id}: ${question.title}`;
+                questionCounterEl.textContent = `${currentIndex + 1} / ${filteredQuestions.length}`;
+                questionTextEl.innerHTML = question.question;
+                answerTextEl.innerHTML = question.answer;
+                
+                document.getElementById('quiz-card').classList.remove('fade-in');
+                void document.getElementById('quiz-card').offsetWidth;
+                document.getElementById('quiz-card').classList.add('fade-in');
+
+                answerContentEl.classList.remove('show');
+                answerArrow.textContent = '▶';
+                toggleAnswerBtn.childNodes[2].nodeValue = ' Show Answer';
+                
+                updateNavDots();
+                updateNavButtons();
+            }
+
+            function updateNavDots() {
+                questionNavDotsContainer.innerHTML = '';
+                filteredQuestions.forEach((q, index) => {
+                    const dot = document.createElement('button');
+                    dot.textContent = q.id;
+                    dot.className = `w-8 h-8 rounded-md flex items-center justify-center font-semibold transition-colors text-sm ${index === currentIndex ? 'bg-teal-500 text-white' : 'bg-stone-100 text-stone-600 hover:bg-stone-200'}`;
+                    dot.onclick = () => {
+                        currentIndex = index;
+                        renderQuestion();
+                    };
+                    questionNavDotsContainer.appendChild(dot);
+                });
+            }
+            
+            function updateNavButtons() {
+                prevBtn.disabled = currentIndex === 0;
+                nextBtn.disabled = currentIndex === filteredQuestions.length - 1;
+                prevBtn.classList.toggle('opacity-50', prevBtn.disabled);
+                nextBtn.classList.toggle('opacity-50', nextBtn.disabled);
+            }
+
+            function applyFilter(filter) {
+                currentFilter = filter;
+                if (filter === 'all') {
+                    filteredQuestions = questions;
+                } else {
+                    filteredQuestions = questions.filter(q => q.category === filter);
+                }
+                currentIndex = 0;
+                renderQuestion();
+                
+                document.querySelectorAll('.filter-btn').forEach(btn => {
+                    if (btn.dataset.filter === filter) {
+                        btn.classList.add('bg-teal-500', 'text-white');
+                        btn.classList.remove('bg-white', 'text-teal-600');
+                    } else {
+                        btn.classList.remove('bg-teal-500', 'text-white');
+                        btn.classList.add('bg-white', 'text-teal-600');
+                    }
+                });
+            }
+
+            toggleAnswerBtn.addEventListener('click', () => {
+                const isShown = answerContentEl.classList.toggle('show');
+                if (isShown) {
+                    answerArrow.textContent = '▼';
+                    toggleAnswerBtn.childNodes[2].nodeValue = ' Hide Answer';
+                } else {
+                    answerArrow.textContent = '▶';
+                    toggleAnswerBtn.childNodes[2].nodeValue = ' Show Answer';
+                }
+            });
+
+            prevBtn.addEventListener('click', () => {
+                if (currentIndex > 0) {
+                    currentIndex--;
+                    renderQuestion();
+                }
+            });
+
+            nextBtn.addEventListener('click', () => {
+                if (currentIndex < filteredQuestions.length - 1) {
+                    currentIndex++;
+                    renderQuestion();
+                }
+            });
+            
+            filterButtonsContainer.addEventListener('click', (e) => {
+                if (e.target.tagName === 'BUTTON') {
+                    applyFilter(e.target.dataset.filter);
+                }
+            });
+
+            applyFilter('all');
+        });
+    </script>
+</body>
+</html>

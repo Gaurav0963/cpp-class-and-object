@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>C++ Questions List: Classes & Objects</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body class="bg-stone-50 text-slate-800">
+    <!-- Chosen Palette: Calm Harmony (Stone, Slate, Teal) -->
+    <!-- Application Structure Plan: This is a static, single-page document designed for easy reading and review. The structure is a simple vertical list of questions. Each question is presented in its own card to create clear visual separation and improve readability. This non-interactive format is ideal for users who want to see all questions at once, for printing, or for offline study. -->
+    <!-- Visualization & Content Choices: 
+        - Report Info: List of 10 C++ questions. Goal: Inform. Presentation: Static list in styled cards. Interaction: None. Justification: Provides a clear, uncluttered overview of all questions without the cognitive load of interaction. Library/Method: HTML/Tailwind for structure.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <div class="container mx-auto p-4 sm:p-6 md:p-8 max-w-4xl">
+
+        <header class="text-center mb-8">
+            <h1 class="text-3xl sm:text-4xl font-bold text-slate-900">ECE & MAE Lab (C++ Questions)</h1>
+            <p class="text-lg text-slate-600 mt-2">Classes & Objects</p>
+        </header>
+
+        <div id="questions-list" class="space-y-6">
+            <!-- Questions will be populated here by the script -->
+        </div>
+        
+        <footer class="text-center mt-8 text-sm text-slate-500">
+            <p>Lab 3: A static list of C++ questions.</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const questions = [
+                {
+                    id: 1,
+                    title: 'Basic Class Definition',
+                    question: 'Create a C++ class named `Book`. The class should have the following public member variables: `title` (string), `author` (string), and `pages` (int). In your `main()` function, create an instance (object) of the `Book` class, assign values to its members, and then print them to the console.',
+                },
+                {
+                    id: 2,
+                    title: 'Access Specifiers (Public vs. Private)',
+                    question: 'Modify the `Book` class from the previous question. Make the member variables `private`. Create public member functions `setData()` to assign values to the member variables and `displayData()` to print the book\'s details.',
+                },
+                {
+                    id: 3,
+                    title: 'Conceptual Understanding',
+                    question: 'In your own words, what is the fundamental difference between a **class** and an **object** in C++? Provide a real-world analogy to support your explanation.',
+                },
+                {
+                    id: 4,
+                    title: 'Default and Parameterized Constructors',
+                    question: 'Create a class called `Rectangle` with private member variables for `length` and `width`. Implement two constructors: a <strong>default constructor</strong> that initializes both `length` and `width` to 1, and a <strong>parameterized constructor</strong> that accepts two double values to initialize `length` and `width`. Also, add a public member function `calculateArea()` that returns the area of the rectangle.',
+                },
+                {
+                    id: 5,
+                    title: 'Destructors',
+                    question: 'Add a destructor to the `Rectangle` class from the previous question. The destructor should print the message "Rectangle object is being destroyed." to the console. Create an object in `main()` to verify that the constructor and destructor are called correctly.',
+                },
+                {
+                    id: 6,
+                    title: 'The `this` Pointer',
+                    question: 'Create a `Student` class with a private `string` member `name` and a private `int` member `studentID`. In the parameterized constructor, the parameter names are the same as the member variable names (e.g., `Student(string name, int studentID)`). Use the `this` pointer to correctly assign the parameter values to the class\'s member variables.',
+                },
+                {
+                    id: 7,
+                    title: 'Constructor Overloading',
+                    question: 'Create a class named `Box`. Overload its constructor so that a `Box` object can be created in the following ways: with no arguments (creates a 1x1x1 cube), with one `double` argument (creates a cube with equal sides), or with three `double` arguments (for length, width, and height). Include a `getVolume()` method.',
+                },
+                {
+                    id: 8,
+                    title: '`const` Member Functions',
+                    question: 'Create a `Circle` class with a private member `radius`. Include a constructor to initialize the radius. Create a `const` member function named `getArea` that calculates and returns the circle\'s area. Why is it good practice to make this function `const`?',
+                },
+                {
+                    id: 9,
+                    title: '`static` Member Variables',
+                    question: 'Create a class `GameObject`. Add a `private static int` member variable called `objectCount`. This variable should keep track of how many `GameObject` objects are currently active. Increment the count in the constructor and decrement it in the destructor. Also, create a `public static` function `getObjectCount()` to return the current count.',
+                },
+                {
+                    id: 10,
+                    title: '`static` Member Functions',
+                    question: 'Explain the main limitation of a `static` member function. Why can\'t a `static` member function access non-static members of its class?',
+                }
+            ];
+
+            const questionsListEl = document.getElementById('questions-list');
+
+            questions.forEach(q => {
+                const card = document.createElement('div');
+                card.className = 'bg-white p-6 rounded-xl shadow-md border border-stone-200';
+                
+                const title = document.createElement('h2');
+                title.className = 'text-lg font-bold text-teal-700 mb-2';
+                title.textContent = `Question ${q.id}: ${q.title}`;
+
+                const text = document.createElement('div');
+                text.className = 'prose max-w-none text-slate-700';
+                text.innerHTML = q.question;
+
+                card.appendChild(title);
+                card.appendChild(text);
+                questionsListEl.appendChild(card);
+            });
+        });
+    </script>
+</body>
+</html>
